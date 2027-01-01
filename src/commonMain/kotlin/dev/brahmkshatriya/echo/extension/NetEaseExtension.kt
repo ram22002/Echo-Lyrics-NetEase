@@ -22,9 +22,9 @@ val echo_lyrics_netease = extension {
         summary = "Append the romanized text below each line when NetEase provides it.",
     )
     val lyricsSettings = LyricsSettings(
-        strings = mapOf(),
+        strings = emptyMap(),
         booleans = mapOf(NetEaseSource.KEY_TRANSLATIONS to { translations.value }, NetEaseSource.KEY_ROMANIZATION to { romanization.value }),
-        ints = mapOf(),
+        ints = emptyMap(),
     )
     val source: LyricsSource = NetEaseSource()
 

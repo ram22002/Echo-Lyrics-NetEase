@@ -38,7 +38,7 @@ internal class NetEaseSource : LyricsSource {
                 Lyrics(
                     id = "netease:$id",
                     title = candidate.title,
-                    subtitle = "${candidate.artist} • NetEase",
+                    subtitle = "${candidate.artist} • Word-synced",
                     content = null,
                     extras = mapOf("id" to id.toString()),
                 )

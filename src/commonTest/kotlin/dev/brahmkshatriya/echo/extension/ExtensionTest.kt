@@ -13,7 +13,7 @@ class ExtensionTest {
         id = "echo_lyrics_netease"
         packageId = "dev.brahmkshatriya.echo.extension.echo_lyrics_netease"
         name = "NetEase Cloud Music"
-        version = "1.1.0"
+        version = "1.1.1"
         permissions { http("music.163.com") }
     }
 

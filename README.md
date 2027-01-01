@@ -1,82 +1,61 @@
-# NetEase Cloud Music lyrics for Echo
+# NetEase Cloud Music Lyrics Extension for Echo Compose
 
-> **Status: PASSED.** Endpoint verified on 2026-11-26, unit tests and build green.
+<p align="center">
+  <img src="assets/icon.png" width="96" height="96" alt="NetEase Cloud Music Logo" />
+</p>
 
-An independently installable [Echo](https://github.com/brahmkshatriya/echo) lyrics extension.
-One provider per repository, built on Echo's official `LyricsClient` API.
+<p align="center">
+  A NetEase Cloud Music lyrics extension for <b>Echo Compose</b> (multiplatform Wasm/WASI <code>.ewasm</code>), powered by <a href="https://github.com/brahmkshatriya/echo"><b>Echo</b></a>.
+</p>
 
-| | |
-|---|---|
-| Extension id | `echo_lyrics_netease` |
-| Extension class | `dev.brahmkshatriya.echo.extension.NetEaseExtension` |
-| Echo type | `lyrics` |
-| Repository | https://github.com/ram22002/Echo-Lyrics-NetEase |
-| Licence | GPL-3.0 (see `LICENSE`, `NOTICE`) |
+<p align="center">
+  <a href="https://github.com/ram22002/Echo-Lyrics-NetEase/releases/latest"><img src="https://img.shields.io/github/v/release/ram22002/Echo-Lyrics-NetEase?color=red&label=Release" alt="Latest Release"></a>
+  <a href="https://github.com/ram22002/Echo-Lyrics-NetEase/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/ram22002/Echo-Lyrics-NetEase/build.yml?branch=main&label=Build" alt="Build Status"></a>
+  <a href="https://github.com/brahmkshatriya/echo"><img src="https://img.shields.io/badge/Echo-Compose%20Wasm-blue" alt="Echo Compose Extension"></a>
+</p>
 
-## What it does
+---
 
-NetEase Cloud Music lyrics with word level YRC timing and translations.
+## ✨ Features
 
-It returns candidate lyrics for the playing track, then loads the selected candidate as
-Echo's `Lyrics.Timed`, `Lyrics.WordByWord` or `Lyrics.Simple`. Playback is never touched:
-the extension only supplies timestamps, Echo handles seeking and the player.
+- **🎤 NetEase Cloud Music Lyrics**: NetEase Cloud Music lyrics with word level YRC timing and translations.
+- **⏱️ Lyrics Format**: Word-synced, line-synced, and plain lyrics, with lyric type shown directly in the candidate subtitle.
+- **🔒 Sandboxed Wasm/WASI**: Runs across Android, Desktop, iOS, and Web with allowlisted HTTP hosts (`music.163.com`).
 
-## Upstream API
+---
 
-| Method | Endpoint | Parameters | Auth | Audit result |
-|---|---|---|---|---|
-| POST | https://music.163.com/api/cloudsearch/pc | s, type=1, offset, limit | none (Referer + appver cookie) | 200 |
-| GET | https://music.163.com/api/song/lyric/v1 | id, lv, tv, yv | none (Referer) | 200 |
+## 📥 Installation
 
-No endpoint is invented. Every request in `NetEaseSource.kt` matches the
-upstream behaviour recorded in the project audit
-(`docs/lyrics/PROVIDER_COMPATIBILITY_MATRIX.md`).
+### Option 1: Install from Release
 
-## Install
+1. Install **Echo Compose** (minimum extension version `0.1.0`).
+2. Go to the **[Latest Release](https://github.com/ram22002/Echo-Lyrics-NetEase/releases/latest)** page.
+3. Download the `.ewasm` package (`echo_lyrics_netease-<version>.ewasm`).
+4. Open or import the downloaded `.ewasm` file in **Echo Compose**.
 
-1. Download the `.eapk` from this repository's Releases.
-2. In Echo: **Settings → Extensions → Install** and pick the file.
-3. Open a track, open lyrics, and select **NetEase Cloud Music** as the source.
+### Option 2: Auto-Update Store URL
 
-Echo keeps one entry per lyrics extension, with its own enable switch and its position in
-the extension list. That is the provider list; one repository cannot add entries for the
-others.
+Add the lyrics extension store in **Echo Compose → Settings → Extensions → Add extension**:
 
-## Build
-
-```bash
-./gradlew :ext:test        # unit tests (offline)
-./gradlew :ext:shadowJar   # the extension plugin jar
-./gradlew :app:assembleDebug   # the .eapk (needs the Android SDK)
+```text
+https://raw.githubusercontent.com/ram22002/echo-extensions/main/echo_extensions.json
 ```
 
-Version metadata is derived from git: `version_code` is the commit count and `version` is
-`v<short hash>`, exactly like the official template.
+---
 
-## Test
+## ⚙️ Settings
 
-* `./gradlew :ext:test` runs parser, matching and codec tests with fixtures only.
-* `./gradlew :ext:test -Decho.live=1` additionally runs `LiveApiTest`, which performs a
-  real request. It is skipped by default so CI stays deterministic and the upstream is not
-  polled on every push.
+Inside Echo Compose's extension settings for **NetEase Cloud Music**:
 
-## Settings
-
-All settings are optional unless stated. Values live in Echo's per-extension store;
-no credential is ever bundled with the extension.
-
-| Setting | Meaning | Default |
+| Setting | Description | Default |
 |---|---|---|
-| Merge translations | append the NetEase translation under each line | off |
-| Merge romanization | append romanized text when present | off |
+| **Merge translations** | Append the NetEase translation below each line. | `false` |
+| **Merge romanization** | Append the romanized text below each line when NetEase provides it. | `false` |
 
-## Limitations
+---
 
-* Echo has no field for translations or romanization; when a provider offers them they are merged into the line text behind a setting, or exposed in `Lyrics.extras`.
-* Echo stores one lyrics source per track. Automatic fallback between two installed lyrics extensions is decided by Echo, not by this extension.
+## 🙏 Credits & Acknowledgments
 
-## Notes
-
-Written in Kotlin for Echo's extension API. The upstream service is not affiliated with
-this project; usage is subject to that service's terms and nothing here bypasses
-authentication, payment or DRM.
+- **[Echo](https://github.com/brahmkshatriya/echo)** by [Brahmkshatriya](https://github.com/brahmkshatriya)
+- **NetEase Cloud Music** upstream lyrics service (not affiliated).
+- Licensed under **GPL-3.0** (see `LICENSE` and `NOTICE`).

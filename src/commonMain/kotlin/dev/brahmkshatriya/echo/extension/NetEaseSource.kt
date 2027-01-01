@@ -1,10 +1,8 @@
 package dev.brahmkshatriya.echo.extension
 
-import dev.brahmkshatriya.echo.common.models.Lyrics
-import dev.brahmkshatriya.echo.common.models.Track
-import dev.brahmkshatriya.echo.common.settings.Setting
-import dev.brahmkshatriya.echo.common.settings.SettingSwitch
-import dev.brahmkshatriya.echo.common.settings.Settings
+import dev.brahmkshatriya.echo.models.Lyrics
+import io.ktor.client.HttpClient
+import dev.brahmkshatriya.echo.models.Track
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -15,13 +13,13 @@ internal class NetEaseSource : LyricsSource {
 
     private val throttle = Throttle(400)
 
-    override suspend fun search(track: Track, settings: Settings?): List<Lyrics> {
+    override suspend fun search(http: HttpClient, track: Track, settings: LyricsSettings?): List<Lyrics> {
         val query = track.query()
         if (query.title.isBlank()) return emptyList()
         throttle.await()
         val keyword = listOf(query.artist, track.title).filter { it.isNotBlank() }.joinToString(" ")
         val body = "s=" + Http.encode(keyword) + "&type=1&offset=0&limit=10"
-        val text = Http.postForm(SEARCH_URL, body, SEARCH_HEADERS)
+        val text = Http.postForm(http, SEARCH_URL, body, SEARCH_HEADERS)
         val songs = Http.json(text).obj()?.obj("result")?.arr("songs").objects()
 
         return songs
@@ -41,18 +39,18 @@ internal class NetEaseSource : LyricsSource {
                     id = "netease:$id",
                     title = candidate.title,
                     subtitle = "${candidate.artist} • NetEase",
-                    lyrics = null,
+                    content = null,
                     extras = mapOf("id" to id.toString()),
                 )
             }
     }
 
-    override suspend fun load(lyrics: Lyrics, settings: Settings?): Lyrics {
+    override suspend fun load(http: HttpClient, lyrics: Lyrics, settings: LyricsSettings?): Lyrics {
         val id = lyrics.extras["id"] ?: throw LyricsException("NetEase candidate is missing its song id")
         throttle.await()
         val url = LYRIC_URL + "?id=" + Http.encode(id) +
             "&cp=false&lv=0&kv=0&tv=0&yv=0&ytv=0&yrv=0"
-        val root = Http.json(Http.get(url, SONG_HEADERS)).obj()
+        val root = Http.json(Http.get(http, url, SONG_HEADERS)).obj()
             ?: throw LyricsException("Empty NetEase response")
 
         val yrc = root.obj("yrc")?.str("lyric")
@@ -75,7 +73,7 @@ internal class NetEaseSource : LyricsSource {
             lines = mergeByStart(lines, parseNetEaseLrc(romanization))
         }
 
-        return lyrics.copy(lyrics = timed(lines, wordLevel))
+        return lyrics.copy(content = timed(lines, wordLevel))
     }
 
     companion object {
@@ -92,21 +90,6 @@ internal class NetEaseSource : LyricsSource {
             "Content-Type" to "application/x-www-form-urlencoded; charset=utf-8",
         )
         private val SONG_HEADERS = mapOf("Referer" to "https://music.163.com/")
-
-        fun settings(): List<Setting> = listOf(
-            SettingSwitch(
-                title = "Merge translations",
-                key = KEY_TRANSLATIONS,
-                summary = "Append the NetEase translation below each line. Echo has no separate translation track.",
-                defaultValue = false,
-            ),
-            SettingSwitch(
-                title = "Merge romanization",
-                key = KEY_ROMANIZATION,
-                summary = "Append the romanized text below each line when NetEase provides it.",
-                defaultValue = false,
-            ),
-        )
     }
 }
 
